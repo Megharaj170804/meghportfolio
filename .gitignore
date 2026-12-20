@@ -6,3 +6,6 @@ vite.config.ts.*
 *.tar.gz
 .vercel
 .wrangler
+.env
+.env.local
+.env.*.local

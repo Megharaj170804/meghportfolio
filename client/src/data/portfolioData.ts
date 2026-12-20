@@ -9,6 +9,13 @@ export interface StatMetric {
   detail: string;
 }
 
+export interface ExperienceSubProject {
+  title: string;
+  role: string;
+  status: 'Live' | 'In Progress';
+  url: string;
+}
+
 export interface ExperienceItem {
   id: string;
   role: string;
@@ -21,9 +28,16 @@ export interface ExperienceItem {
   summary: string;
   highlights: string[];
   stack: string[];
+  recognitionBadge?: string;
+  subProjects?: ExperienceSubProject[];
 }
 
-export type ProjectCategory = 'All' | 'AI & GenAI' | 'Full-Stack SaaS' | 'Mobile & Commerce';
+export type ProjectCategory =
+  | 'All'
+  | 'Client Work'
+  | 'AI & GenAI'
+  | 'Full-Stack SaaS'
+  | 'Mobile & Commerce';
 
 export interface ProjectItem {
   id: string;
@@ -31,7 +45,20 @@ export interface ProjectItem {
   tagline: string;
   period: string;
   category: Exclude<ProjectCategory, 'All'>;
-  previewType: 'skillgap' | 'vaani' | 'stockease' | 'edupath' | 'messmate' | 'mensfyt';
+  missionType?: 'story' | 'side';
+  status?: 'completed' | 'in-progress';
+  isClientWork?: boolean;
+  rewardText?: string;
+  previewType:
+    | 'tuli'
+    | 'ondc'
+    | 'devpilot'
+    | 'skillgap'
+    | 'vaani'
+    | 'stockease'
+    | 'edupath'
+    | 'messmate'
+    | 'mensfyt';
   description: string;
   roleSummary: string;
   architectureHighlights: string[];
@@ -58,6 +85,12 @@ export interface AchievementItem {
   period: string;
   outcome: string;
   description: string;
+  projectName?: string;
+  isTeamProject?: boolean;
+  teamLabel?: string;
+  isFeatured?: boolean;
+  respectBonus?: boolean;
+  contribution?: string;
 }
 
 export interface CertificationItem {
@@ -65,6 +98,9 @@ export interface CertificationItem {
   provider: string;
   focus: string;
   description: string;
+  date?: string;
+  credentialUrl?: string;
+  group?: 'AI Training' | 'Core';
 }
 
 export interface EducationItem {
@@ -89,7 +125,6 @@ export const PROFILE = {
   subheadline:
     'Full-stack developer with 10+ months of production experience at Tekdi Technologies across internship and full-time engineering—shipping React, TypeScript, Node.js, and MongoDB applications built for scale.',
   resumeFileName: 'Megharaj_Dandgavhal_Resume.pdf',
-  web3FormsAccessKey: 'e99b466d-e31a-4dfe-9e20-188a24f69b8c',
   socials: {
     linkedin: 'https://www.linkedin.com/in/megharaj-dandgavhal-832683259/',
     github: 'https://github.com/Meghraj2004',
@@ -114,7 +149,7 @@ export const HERO_METRICS: StatMetric[] = [
     detail: 'Intern → Full-Time Engineer',
   },
   {
-    value: '6+',
+    value: '3+',
     label: 'Production Projects',
     detail: 'Web, Mobile & Voice AI',
   },
@@ -168,19 +203,34 @@ export const EDUCATION: EducationItem[] = [
 export const EXPERIENCES: ExperienceItem[] = [
   {
     id: 'tekdi-ft',
-    role: 'Software Developer',
+    role: 'Frontend Developer',
     company: 'Tekdi Technologies Pvt. Ltd.',
     location: 'Pune, Maharashtra',
-    period: 'Jun 2026 – Present',
-    duration: 'Full-Time',
+    period: 'Aug 2025 – Present',
+    duration: 'Current',
     employmentType: 'Full-Time',
     isCurrent: true,
+    recognitionBadge: 'Respect + · 2nd Runner-Up, Magic of Creation Hackathon (ThreadAI)',
     summary:
-      'Transitioned from internship into full-time engineering, owning production modules across React, TypeScript, Node.js, and MongoDB.',
+      'Started in Aug 2025 as a Full-Stack Intern and currently work as Frontend Developer delivering production client websites and analytics interfaces.',
     highlights: [
       'Architect and deliver scalable full-stack features across React.js, TypeScript, Node.js, and MongoDB within agile sprint cycles.',
       'Drive code quality through structured PR reviews, modular UI component architecture, and cross-functional collaboration.',
       'Improve release reliability and runtime responsiveness via CI/CD workflow enhancements, API tuning, and debugging.',
+    ],
+    subProjects: [
+      {
+        title: 'Tuli Research Centre Website',
+        role: 'Frontend Developer',
+        status: 'Live',
+        url: 'https://www.tuliresearchcentre.org/',
+      },
+      {
+        title: 'ONDC Analytics Portal',
+        role: 'Frontend Developer',
+        status: 'In Progress',
+        url: 'https://ani.ondc.org/',
+      },
     ],
     stack: ['React.js', 'TypeScript', 'Node.js', 'MongoDB', 'CI/CD', 'REST APIs'],
   },
@@ -222,12 +272,94 @@ export const EXPERIENCES: ExperienceItem[] = [
 
 export const PROJECT_CATEGORIES: ProjectCategory[] = [
   'All',
+  'Client Work',
   'AI & GenAI',
   'Full-Stack SaaS',
   'Mobile & Commerce',
 ];
 
 export const PROJECTS: ProjectItem[] = [
+  {
+    id: 'tuli-research-centre',
+    title: 'Tuli Research Centre Website',
+    tagline: 'Public research-centre website — Tekdi Technologies client project',
+    period: 'Live', // [CONFIRM: exact launch date / year]
+    category: 'Client Work',
+    missionType: 'story',
+    status: 'completed',
+    isClientWork: true,
+    rewardText: 'A live research-centre website built and maintained by me on the frontend.',
+    previewType: 'tuli',
+    description:
+      'Live client website delivered at Tekdi Technologies Pvt. Ltd., Pune, where I handle frontend page development, UI fixes, visual updates, and API integration.',
+    roleSummary:
+      'Frontend Developer — developed frontend pages, resolved UI issues, shipped UI updates, and integrated APIs.',
+    architectureHighlights: [
+      'Developed responsive frontend pages for the public-facing research-centre website.',
+      'Diagnosed and resolved UI issues while shipping requested layout and design updates.',
+      'Integrated backend APIs into frontend components to render dynamic content.',
+      'Maintained consistent visual polish and usability across desktop and mobile viewports.',
+    ],
+    stack: ['React'], // [CONFIRM: add Next.js / Tailwind / TypeScript / etc. if used]
+    repoUrl: '',
+    demoUrl: 'https://www.tuliresearchcentre.org/',
+  },
+  {
+    id: 'ondc-analytics-portal',
+    title: 'ONDC Analytics Portal',
+    tagline: 'Analytics portal — Tekdi Technologies client project',
+    period: 'In Progress', // [CONFIRM: start month / year]
+    category: 'Client Work',
+    missionType: 'story',
+    status: 'in-progress',
+    isClientWork: true,
+    rewardText: 'An analytics platform where I own the frontend end to end.',
+    previewType: 'ondc',
+    description:
+      'Ongoing client analytics platform at Tekdi Technologies Pvt. Ltd., Pune, where I own the full frontend work spanning UI design, page development, and API integration.',
+    roleSummary:
+      'Frontend Developer (In Progress) — leading UI design, building frontend pages, and integrating APIs end to end.',
+    architectureHighlights: [
+      'Designed clean, structured UI layouts for the analytics portal interface.',
+      'Built modular frontend pages covering the full client-facing application surface.',
+      'Integrated APIs across frontend views to keep displayed data synchronized.',
+      'Owned end-to-end frontend development across ongoing sprint deliveries.',
+    ],
+    stack: ['React'], // [CONFIRM: add charts library, TypeScript, Tailwind, etc. if used]
+    repoUrl: '',
+    demoUrl: 'https://ani.ondc.org/',
+  },
+  {
+    id: 'devpilot-pr-tracker',
+    title: 'DevPilot (PR-to-Tracker)',
+    tagline: 'Daily engineering workflow hub & offline-first task automation app',
+    period: 'In Progress', // [CONFIRM: start month / year]
+    category: 'AI & GenAI',
+    missionType: 'story',
+    status: 'in-progress',
+    isClientWork: false,
+    previewType: 'devpilot',
+    description:
+      'Built for daily task automation and higher engineering productivity—a 7-module workflow hub and offline-first Expo + SQLite mobile app unifying GitHub PRs, Redmine tracking, Google Calendar, and Google Sheets EOD updates.',
+    roleSummary:
+      'Designed and built end-to-end across Node.js, Express, SSE delta sync, React Native (Expo), SQLite, and Gemini/Groq AI automation.',
+    architectureHighlights: [
+      'Built a 7-module engineering workflow hub and offline-first Expo + SQLite mobile app unifying GitHub PRs, Redmine tracking, Google Calendar, and Google Sheets EOD updates.',
+      'Engineered a live Work Hierarchy board (Canvas, Kanban, Outline) with Server-Sent Events (SSE) delta sync, per-user Redmine API key isolation, and QA bug-tracking views.',
+      'Automated PR-to-Redmine ticket creation, 30-day time audits, AI standup/EOD summaries, and role-based KPI reflections (Frontend, Full Stack, QA) using Gemini with Groq fallback.',
+    ],
+    stack: [
+      'Node.js',
+      'Express',
+      'SSE',
+      'React Native (Expo)',
+      'SQLite',
+      'GitHub/Redmine/Google APIs',
+      'Gemini/Groq',
+    ],
+    repoUrl: '', // [CONFIRM: GitHub repository URL, or keep private]
+    demoUrl: '', // [CONFIRM: live demo URL, if deployed]
+  },
   {
     id: 'skillgap-ai',
     title: 'SkillGap AI',
@@ -390,6 +522,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       { name: 'MongoDB', core: true },
       { name: 'MySQL', core: true },
       { name: 'Firebase / Firestore', core: true },
+      { name: 'SQLite' },
       { name: 'PostgreSQL' },
       { name: 'Supabase' },
       { name: 'Cloudflare / Vercel' },
@@ -403,6 +536,13 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     skills: [
       { name: 'Google Gemini API', core: true },
       { name: 'GenAI Workflows', core: true },
+      { name: 'Claude Code' },
+      { name: 'Model Context Protocol (MCP)' },
+      { name: 'Groq' },
+      { name: 'Server-Sent Events (SSE)' },
+      { name: 'GitHub API' },
+      { name: 'Redmine API' },
+      { name: 'Google Calendar/Sheets APIs' },
       { name: 'Data Structures & Algorithms' },
       { name: 'Git & Agile Sprints' },
       { name: 'VS Code' },
@@ -413,6 +553,21 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
 ];
 
 export const ACHIEVEMENTS: AchievementItem[] = [
+  {
+    title: 'Magic of Creation Hackathon — Tekdi Technologies',
+    event: 'Tekdi Technologies Pvt. Ltd. · Internal Hackathon',
+    period: '[AUG 2026]', // [CONFIRM: exact month in 2026]
+    outcome: '2nd RUNNER-UP',
+    projectName: 'ThreadAI',
+    isTeamProject: true,
+    teamLabel: '5-Member Team',
+    isFeatured: true,
+    respectBonus: true,
+    description:
+      'Our team built ThreadAI — an AI-powered work intelligence platform that pulls together the noise scattered across Gmail, Google Calendar/Meet, GitHub, Time Tracker, and Keka HR, and turns it into one clear, prioritized view of what actually needs attention.',
+    contribution:
+      "Instead of switching between five tools to figure out what's urgent, why it matters, where it came from, and what to do next, ThreadAI answers all four automatically — clustering related emails, PRs, meetings, and HR updates into a single threaded work item, then auto-generating standups, timesheets, and KRA progress from real work evidence.",
+  },
   {
     title: '2nd Prize — Web Craft AI',
     event: 'Phoenix 2026 · Godavari College of Engineering, Jalgaon',
@@ -448,6 +603,56 @@ export const ACHIEVEMENTS: AchievementItem[] = [
 ];
 
 export const CERTIFICATIONS: CertificationItem[] = [
+  {
+    title: 'Claude Code in Action',
+    provider: 'Anthropic',
+    focus: 'AI Engineering',
+    date: 'Jun 2026',
+    group: 'AI Training',
+    credentialUrl: '', // [CONFIRM: credential URL]
+    description:
+      'Applied workflows for shipping, reviewing, and iterating on software faster with AI-assisted coding agents.',
+  },
+  {
+    title: 'Introduction to Model Context Protocol',
+    provider: 'Anthropic',
+    focus: 'MCP & Tooling',
+    date: 'Jun 2026',
+    group: 'AI Training',
+    credentialUrl: '', // [CONFIRM: credential URL]
+    description:
+      'Core concepts for connecting AI models to external tools, APIs, and structured data sources via MCP.',
+  },
+  {
+    title: 'Claude Code 101',
+    provider: 'Anthropic',
+    focus: 'AI Coding Fundamentals',
+    date: 'Jun 2026',
+    group: 'AI Training',
+    credentialUrl: '', // [CONFIRM: credential URL]
+    description:
+      'Foundational training on prompt patterns, codebase navigation, and agent-assisted development workflows.',
+  },
+  {
+    title: 'Introduction to Agent Skills',
+    provider: 'Anthropic',
+    focus: 'Agentic Workflows',
+    date: 'Jun 2026',
+    group: 'AI Training',
+    credentialUrl: '', // [CONFIRM: credential URL]
+    description:
+      'Designing reusable agent skills to standardize instructions, guardrails, and repeatable engineering tasks.',
+  },
+  {
+    title: 'Build with Codex',
+    provider: 'OpenAI x GeeksforGeeks',
+    focus: 'AI-Assisted Development',
+    date: '', // [CONFIRM: completion month / year]
+    group: 'Core',
+    credentialUrl: '', // [CONFIRM: credential URL]
+    description:
+      'Hands-on training covering practical code generation and software building workflows with Codex.',
+  },
   {
     title: 'AWS Cloud Architecting',
     provider: 'Amazon Web Services',

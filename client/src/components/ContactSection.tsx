@@ -4,14 +4,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  Check,
-  Copy,
-  Github,
-  Linkedin,
   Loader2,
-  Mail,
-  MapPin,
-  Phone,
   Send,
 } from 'lucide-react';
 import {
@@ -27,12 +20,18 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import SectionHeader from '@/components/SectionHeader';
+import InteractivePhone from '@/components/gta/InteractivePhone';
+import { GTA_TIMING } from '@/data/gtaConfig';
 import { CONTACT_TOPICS, PROFILE } from '@/data/portfolioData';
+import { playGtaSound } from '@/lib/gtaSound';
+
+interface ContactSectionProps {
+  onMessageSent?: () => void;
+}
 
 const MIN_NAME_LENGTH = 2;
 const MIN_SUBJECT_LENGTH = 5;
 const MIN_MESSAGE_LENGTH = 10;
-const COPY_RESET_MS = 2000;
 
 const contactFormSchema = z.object({
   name: z
@@ -49,7 +48,7 @@ const contactFormSchema = z.object({
 
 type ContactFormValues = z.infer<typeof contactFormSchema>;
 
-const ContactSection: React.FC = () => {
+const ContactSection: React.FC<ContactSectionProps> = ({ onMessageSent }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
   const { toast } = useToast();
@@ -67,12 +66,13 @@ const ContactSection: React.FC = () => {
   const handleCopyValue = async (field: 'email' | 'phone', value: string, label: string) => {
     try {
       await navigator.clipboard.writeText(value);
+      playGtaSound('cash');
       setCopiedField(field);
       toast({
         title: `${label} copied`,
         description: value,
       });
-      window.setTimeout(() => setCopiedField(null), COPY_RESET_MS);
+      window.setTimeout(() => setCopiedField(null), GTA_TIMING.copyResetMs);
     } catch {
       toast({
         title: 'Clipboard unavailable',
@@ -82,6 +82,7 @@ const ContactSection: React.FC = () => {
   };
 
   const applyTopicPrefix = (prefix: string) => {
+    playGtaSound('click');
     const current = form.getValues('subject').trim();
     const cleaned = CONTACT_TOPICS.reduce(
       (acc, topic) => (acc.startsWith(topic.subjectPrefix) ? acc.slice(topic.subjectPrefix.length) : acc),
@@ -94,31 +95,40 @@ const ContactSection: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      const payload = {
-        access_key: PROFILE.web3FormsAccessKey,
-        subject: data.subject,
-        name: data.name,
-        email: data.email,
-        message: data.message,
-        from_name: data.name,
-        from_email: data.email,
-        reply_to: data.email,
-        to: PROFILE.email,
-      };
+      const accessKey = (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined)?.trim();
+      if (!accessKey) {
+        toast({
+          title: 'Contact form not configured',
+          description: 'Please add VITE_WEB3FORMS_ACCESS_KEY to your environment.',
+          variant: 'destructive',
+        });
+        return;
+      }
 
       const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: data.subject,
+          name: data.name,
+          email: data.email,
+          message: data.message,
+          from_name: data.name,
+          replyto: data.email,
+        }),
       });
 
       const result = await response.json();
 
-      if (result.success) {
+      if (response.ok && result.success) {
+        playGtaSound('missionPassed');
+        onMessageSent?.();
         toast({
-          title: 'Message sent',
+          title: 'Mission Passed · Respect +',
           description: "Thanks for reaching out—I'll reply as soon as possible.",
         });
         form.reset();
@@ -141,27 +151,41 @@ const ContactSection: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-20 sm:py-24">
+    <section id="contact" className="py-20 sm:py-24 relative">
       <div className="section-shell">
         <SectionHeader
           index="06"
-          eyebrow="Contact"
+          eyebrow="In-Game Phone"
           title="Let’s build something meaningful"
           description="Open to impactful engineering collaborations, product discussions, and full-stack software opportunities."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-          {/* Form Column */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Interactive vOS Smartphone (opens on Contacts view by default) */}
           <motion.div
-            className="rounded-xl bg-card border border-border p-6 sm:p-8 flex flex-col justify-between h-full"
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            className="lg:col-span-5 flex justify-center lg:justify-start"
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.4 }}
           >
+            <InteractivePhone
+              onCopyValue={handleCopyValue}
+              copiedField={copiedField}
+            />
+          </motion.div>
+
+          {/* Right: Contact Form */}
+          <motion.div
+            className="lg:col-span-7 gta-card p-4 sm:p-6 lg:p-8 border-t-4 border-t-vice-gold"
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.4, delay: 0.08 }}
+          >
             <div className="mb-6">
-              <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2.5">
-                Quick Topic
+              <div className="text-xs font-mono uppercase tracking-widest text-vice-gold mb-2.5">
+                Quick Mission Topic
               </div>
               <div className="flex flex-wrap gap-2">
                 {CONTACT_TOPICS.map((topic) => (
@@ -169,7 +193,7 @@ const ContactSection: React.FC = () => {
                     key={topic.label}
                     type="button"
                     onClick={() => applyTopicPrefix(topic.subjectPrefix)}
-                    className="px-3 py-1.5 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                    className="px-3 py-1.5 bg-black/70 border border-white/20 text-xs font-mono uppercase text-white/80 hover:text-vice-gold hover:border-vice-gold transition-colors"
                   >
                     {topic.label}
                   </button>
@@ -185,11 +209,13 @@ const ContactSection: React.FC = () => {
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-sm font-medium text-foreground">Name</FormLabel>
+                        <FormLabel className="text-xs font-mono uppercase tracking-wider text-vice-cyan">
+                          Name
+                        </FormLabel>
                         <FormControl>
                           <Input
                             {...field}
-                            className="bg-surface border-border h-11"
+                            className="bg-black/70 border-white/25 rounded-none h-11 text-white placeholder:text-white/40 focus-visible:ring-vice-pink"
                             placeholder="Your name"
                           />
                         </FormControl>
@@ -203,12 +229,14 @@ const ContactSection: React.FC = () => {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-sm font-medium text-foreground">Email</FormLabel>
+                        <FormLabel className="text-xs font-mono uppercase tracking-wider text-vice-cyan">
+                          Email
+                        </FormLabel>
                         <FormControl>
                           <Input
                             {...field}
                             type="email"
-                            className="bg-surface border-border h-11"
+                            className="bg-black/70 border-white/25 rounded-none h-11 text-white placeholder:text-white/40 focus-visible:ring-vice-pink"
                             placeholder="you@company.com"
                           />
                         </FormControl>
@@ -223,11 +251,13 @@ const ContactSection: React.FC = () => {
                   name="subject"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-foreground">Subject</FormLabel>
+                      <FormLabel className="text-xs font-mono uppercase tracking-wider text-vice-cyan">
+                        Subject
+                      </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
-                          className="bg-surface border-border h-11"
+                          className="bg-black/70 border-white/25 rounded-none h-11 text-white placeholder:text-white/40 focus-visible:ring-vice-pink"
                           placeholder="What would you like to discuss?"
                         />
                       </FormControl>
@@ -241,12 +271,14 @@ const ContactSection: React.FC = () => {
                   name="message"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-foreground">Message</FormLabel>
+                      <FormLabel className="text-xs font-mono uppercase tracking-wider text-vice-cyan">
+                        Message
+                      </FormLabel>
                       <FormControl>
                         <Textarea
                           {...field}
                           rows={5}
-                          className="bg-surface border-border resize-none"
+                          className="bg-black/70 border-white/25 rounded-none resize-none text-white placeholder:text-white/40 focus-visible:ring-vice-pink"
                           placeholder="Share context, timeline, or project details..."
                         />
                       </FormControl>
@@ -255,11 +287,16 @@ const ContactSection: React.FC = () => {
                   )}
                 />
 
-                <Button type="submit" disabled={isSubmitting} size="lg" className="w-full sm:w-auto">
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  size="lg"
+                  className="w-full sm:w-auto rounded-none border-2 border-black bg-vice-gold text-black hover:bg-vice-orange font-display text-xl uppercase tracking-wider px-8 h-12 shadow-[4px_4px_0_#000]"
+                >
                   {isSubmitting ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Sending Message...
+                      Sending...
                     </>
                   ) : (
                     <>
@@ -270,130 +307,6 @@ const ContactSection: React.FC = () => {
                 </Button>
               </form>
             </Form>
-          </motion.div>
-
-          {/* Direct Contact Card */}
-          <motion.div
-            className="rounded-xl bg-card border border-border p-6 sm:p-8 flex flex-col justify-between gap-6 h-full"
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-          >
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-lg font-bold text-foreground">Direct Channels</h3>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Prefer direct outreach? Copy my email or connect on LinkedIn and GitHub.
-                </p>
-              </div>
-
-              <div className="space-y-3.5">
-              {/* Email row */}
-              <div className="rounded-lg bg-surface border border-border p-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 rounded-md bg-primary/10 text-primary shrink-0">
-                    <Mail className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-mono text-muted-foreground">Email</div>
-                    <a
-                      href={`mailto:${PROFILE.email}`}
-                      className="text-sm font-medium text-foreground hover:text-primary truncate block"
-                    >
-                      {PROFILE.email}
-                    </a>
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleCopyValue('email', PROFILE.email, 'Email')}
-                  aria-label="Copy email address"
-                  className="shrink-0 h-8 w-8"
-                >
-                  {copiedField === 'email' ? (
-                    <Check className="h-4 w-4 text-emerald-500" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-
-              {/* Phone row */}
-              <div className="rounded-lg bg-surface border border-border p-4 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 rounded-md bg-primary/10 text-primary shrink-0">
-                    <Phone className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-mono text-muted-foreground">Phone</div>
-                    <a
-                      href={`tel:${PROFILE.phone}`}
-                      className="text-sm font-medium text-foreground hover:text-primary block"
-                    >
-                      {PROFILE.phone}
-                    </a>
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleCopyValue('phone', PROFILE.phone, 'Phone number')}
-                  aria-label="Copy phone number"
-                  className="shrink-0 h-8 w-8"
-                >
-                  {copiedField === 'phone' ? (
-                    <Check className="h-4 w-4 text-emerald-500" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-
-              {/* Location row */}
-              <div className="rounded-lg bg-surface border border-border p-4 flex items-center gap-3">
-                <div className="p-2 rounded-md bg-primary/10 text-primary shrink-0">
-                  <MapPin className="h-4 w-4" />
-                </div>
-                <div>
-                  <div className="text-xs font-mono text-muted-foreground">Base Location</div>
-                  <div className="text-sm font-medium text-foreground">{PROFILE.location}</div>
-                </div>
-              </div>
-
-              {/* Availability & Response Note */}
-              <div className="rounded-lg bg-surface/70 border border-border/80 p-4 space-y-1.5">
-                <div className="flex items-center gap-2 text-xs font-mono text-emerald-500">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  <span>Typically responds within 24 hours</span>
-                </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  Based in Pune, Maharashtra (IST · UTC+5:30). Available for technical discussions, product builds, and engineering opportunities.
-                </p>
-              </div>
-            </div>
-            </div>
-
-            <div className="pt-5 border-t border-border flex items-center justify-between gap-4">
-              <span className="text-xs font-mono text-muted-foreground">Social Profiles</span>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" asChild>
-                  <a href={PROFILE.socials.linkedin} target="_blank" rel="noopener noreferrer">
-                    <Linkedin className="h-3.5 w-3.5 mr-1.5" />
-                    LinkedIn
-                  </a>
-                </Button>
-                <Button variant="outline" size="sm" asChild>
-                  <a href={PROFILE.socials.github} target="_blank" rel="noopener noreferrer">
-                    <Github className="h-3.5 w-3.5 mr-1.5" />
-                    GitHub
-                  </a>
-                </Button>
-              </div>
-            </div>
           </motion.div>
         </div>
       </div>
