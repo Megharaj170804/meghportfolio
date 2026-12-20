@@ -1,6 +1,14 @@
+import path from "path";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+
+// Load local .env variables (Node 20.12+ built-in); no-op in hosts that inject env directly
+try {
+  process.loadEnvFile(path.resolve(process.cwd(), ".env"));
+} catch {
+  // .env file optional in production
+}
 
 const app = express();
 app.use(express.json());

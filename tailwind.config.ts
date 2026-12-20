@@ -6,8 +6,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        display: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+        sans: ["Barlow Condensed", "Inter", "system-ui", "sans-serif"],
+        display: ["Anton", "Bebas Neue", "Impact", "sans-serif"],
+        subtitle: ["Bebas Neue", "Barlow Condensed", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       borderRadius: {
@@ -19,6 +20,16 @@ export default {
         background: "hsl(var(--background))",
         surface: "hsl(var(--surface))",
         foreground: "hsl(var(--foreground))",
+        vice: {
+          asphalt: "#0b0a0f",
+          slate: "#14121d",
+          pink: "#ff2e93",
+          orange: "#ff7b29",
+          gold: "#f5c542",
+          cyan: "#00e5ff",
+          green: "#4ade80",
+          red: "#e11d48",
+        },
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
@@ -70,25 +81,22 @@ export default {
       },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+        "gta-blink": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.35" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "gta-blink": "gta-blink 1.4s ease-in-out infinite",
       },
     },
   },

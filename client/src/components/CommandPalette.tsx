@@ -6,8 +6,6 @@ import {
   FolderGit2,
   Hash,
   Mail,
-  Moon,
-  Sun,
 } from 'lucide-react';
 import {
   CommandDialog,
@@ -20,7 +18,7 @@ import {
   CommandShortcut,
 } from '@/components/ui/command';
 import { NAV_ITEMS, PROFILE, PROJECTS } from '@/data/portfolioData';
-import { type Theme } from '@/hooks/use-theme';
+import { playGtaSound } from '@/lib/gtaSound';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -28,8 +26,6 @@ interface CommandPaletteProps {
   onNavigate: (sectionId: string) => void;
   onOpenResume: () => void;
   onCopyEmail: () => void;
-  theme: Theme;
-  onToggleTheme: () => void;
 }
 
 const CommandPalette: React.FC<CommandPaletteProps> = ({
@@ -38,13 +34,15 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   onNavigate,
   onOpenResume,
   onCopyEmail,
-  theme,
-  onToggleTheme,
 }) => {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (typeof event.key !== 'string') {
+        return;
+      }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        playGtaSound('click');
         onOpenChange(!open);
       }
     };
@@ -53,23 +51,24 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
   }, [open, onOpenChange]);
 
   const runAction = (action: () => void) => {
+    playGtaSound('click');
     onOpenChange(false);
     action();
   };
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandInput placeholder="Jump to section, open project, or run action..." />
+      <CommandInput placeholder="Jump to mission, section, or quick action..." />
       <CommandList>
         <CommandEmpty>No matching commands found.</CommandEmpty>
 
-        <CommandGroup heading="Navigation">
+        <CommandGroup heading="Map Navigation">
           {NAV_ITEMS.map((item) => (
             <CommandItem
               key={item.id}
               onSelect={() => runAction(() => onNavigate(item.id))}
             >
-              <Hash className="mr-2 h-4 w-4 text-muted-foreground" />
+              <Hash className="mr-2 h-4 w-4 text-vice-pink" />
               <span>Go to {item.label}</span>
             </CommandItem>
           ))}
@@ -79,29 +78,21 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         <CommandGroup heading="Quick Actions">
           <CommandItem onSelect={() => runAction(onOpenResume)}>
-            <FileText className="mr-2 h-4 w-4 text-muted-foreground" />
-            <span>Preview & Download Resume</span>
+            <FileText className="mr-2 h-4 w-4 text-vice-gold" />
+            <span>Preview &amp; Download Resume</span>
             <CommandShortcut>PDF</CommandShortcut>
           </CommandItem>
           <CommandItem onSelect={() => runAction(onCopyEmail)}>
-            <Copy className="mr-2 h-4 w-4 text-muted-foreground" />
+            <Copy className="mr-2 h-4 w-4 text-vice-cyan" />
             <span>Copy Email Address</span>
             <CommandShortcut>{PROFILE.email}</CommandShortcut>
-          </CommandItem>
-          <CommandItem onSelect={() => runAction(onToggleTheme)}>
-            {theme === 'dark' ? (
-              <Sun className="mr-2 h-4 w-4 text-muted-foreground" />
-            ) : (
-              <Moon className="mr-2 h-4 w-4 text-muted-foreground" />
-            )}
-            <span>Switch to {theme === 'dark' ? 'Light' : 'Dark'} Mode</span>
           </CommandItem>
           <CommandItem
             onSelect={() =>
               runAction(() => window.open(PROFILE.socials.github, '_blank', 'noopener,noreferrer'))
             }
           >
-            <FolderGit2 className="mr-2 h-4 w-4 text-muted-foreground" />
+            <FolderGit2 className="mr-2 h-4 w-4 text-vice-orange" />
             <span>Open GitHub Profile</span>
           </CommandItem>
           <CommandItem
@@ -109,22 +100,22 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
               runAction(() => window.open(`mailto:${PROFILE.email}`, '_self'))
             }
           >
-            <Mail className="mr-2 h-4 w-4 text-muted-foreground" />
+            <Mail className="mr-2 h-4 w-4 text-vice-green" />
             <span>Compose Email</span>
           </CommandItem>
         </CommandGroup>
 
         <CommandSeparator />
 
-        <CommandGroup heading="Projects">
-          {PROJECTS.map((project) => (
+        <CommandGroup heading="Missions (Projects)">
+          {PROJECTS.filter((project) => project.demoUrl).map((project) => (
             <CommandItem
               key={project.id}
               onSelect={() =>
                 runAction(() => window.open(project.demoUrl, '_blank', 'noopener,noreferrer'))
               }
             >
-              <ExternalLink className="mr-2 h-4 w-4 text-muted-foreground" />
+              <ExternalLink className="mr-2 h-4 w-4 text-vice-pink" />
               <span>{project.title}</span>
               <CommandShortcut>{project.category}</CommandShortcut>
             </CommandItem>

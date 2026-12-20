@@ -1,50 +1,40 @@
 import React, { useEffect, useState } from 'react';
-import { Command, FileText, Menu, Moon, Sun, X } from 'lucide-react';
+import { Command, FileText, Menu, Pause, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NAV_ITEMS, PROFILE } from '@/data/portfolioData';
-import { type Theme } from '@/hooks/use-theme';
+import { playGtaSound } from '@/lib/gtaSound';
 
 interface NavBarProps {
   activeSection: string;
   onNavigate: (sectionId: string) => void;
   onOpenCommandPalette: () => void;
+  onOpenPauseMenu: () => void;
   onOpenResume: () => void;
-  theme: Theme;
-  onToggleTheme: () => void;
 }
 
 const SCROLL_SHADOW_THRESHOLD_PX = 24;
-const FULL_PERCENT = 100;
 
 const NavBar: React.FC<NavBarProps> = ({
   activeSection,
   onNavigate,
   onOpenCommandPalette,
+  onOpenPauseMenu,
   onOpenResume,
-  theme,
-  onToggleTheme,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
     const handleScroll = () => {
-      const currentY = window.scrollY;
-      setScrolled(currentY > SCROLL_SHADOW_THRESHOLD_PX);
-
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight > 0) {
-        setScrollProgress(Math.min(FULL_PERCENT, Math.max(0, (currentY / docHeight) * FULL_PERCENT)));
-      }
+      setScrolled(window.scrollY > SCROLL_SHADOW_THRESHOLD_PX);
     };
-
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const handleLinkClick = (sectionId: string) => {
+    playGtaSound('click');
     onNavigate(sectionId);
     setMobileMenuOpen(false);
   };
@@ -53,44 +43,45 @@ const NavBar: React.FC<NavBarProps> = ({
     <header
       className={`fixed top-0 inset-x-0 z-40 transition-colors duration-200 ${
         scrolled
-          ? 'bg-background/85 backdrop-blur-md border-b border-border/80'
-          : 'bg-background/50 backdrop-blur-sm border-b border-transparent'
+          ? 'bg-vice-asphalt/92 backdrop-blur-md border-b-2 border-vice-pink/60'
+          : 'bg-vice-asphalt/70 backdrop-blur-sm border-b border-white/15'
       }`}
     >
-      <nav className="section-shell h-16 flex items-center justify-between">
+      <nav className="section-shell h-16 flex items-center justify-between gap-4">
         <a
           href="#hero"
           onClick={(e) => {
             e.preventDefault();
             handleLinkClick('hero');
           }}
-          className="inline-flex items-center gap-2.5 group focus:outline-none"
+          className="inline-flex items-center gap-2.5 group focus:outline-none shrink-0"
         >
-          <span className="h-8 w-8 rounded-lg bg-card border border-border flex items-center justify-center font-mono text-sm font-semibold text-foreground group-hover:border-primary/60 transition-colors">
+          <span className="h-9 w-9 bg-black border-2 border-vice-pink flex items-center justify-center font-display text-xl text-vice-gold gta-text-outline-sm group-hover:border-vice-gold transition-colors">
             M
           </span>
-          <span className="font-display font-semibold text-sm sm:text-base text-foreground tracking-tight">
+          <span className="font-display text-xl uppercase tracking-wider text-white gta-text-outline-sm">
             {PROFILE.shortName}
-            <span className="text-primary">.</span>
+            <span className="text-vice-pink">.</span>
           </span>
         </a>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-1">
+        <div className="hidden lg:flex items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
               <a
                 key={item.id}
                 href={`#${item.id}`}
+                onMouseEnter={() => playGtaSound('hover')}
                 onClick={(e) => {
                   e.preventDefault();
                   handleLinkClick(item.id);
                 }}
-                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                className={`px-3 py-1.5 font-subtitle text-lg uppercase tracking-wider transition-colors ${
                   isActive
-                    ? 'text-foreground bg-secondary'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
+                    ? 'text-black bg-vice-gold border border-black'
+                    : 'text-white/80 hover:text-vice-gold'
                 }`}
               >
                 {item.label}
@@ -100,13 +91,31 @@ const NavBar: React.FC<NavBarProps> = ({
         </div>
 
         {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden lg:flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={onOpenCommandPalette}
-            className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground font-mono gap-1.5"
+            onClick={() => {
+              playGtaSound('click');
+              onOpenPauseMenu();
+            }}
+            className="h-8 px-2.5 rounded-none border-white/25 bg-black/70 text-[11px] font-mono uppercase text-white hover:border-vice-pink hover:text-vice-pink gap-1.5"
+            aria-label="Open pause menu"
+          >
+            <Pause className="h-3.5 w-3.5" />
+            <span>ESC</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              playGtaSound('click');
+              onOpenCommandPalette();
+            }}
+            className="h-8 px-2.5 rounded-none border-white/25 bg-black/70 text-[11px] font-mono uppercase text-white hover:border-vice-cyan hover:text-vice-cyan gap-1"
             aria-label="Open command palette"
           >
             <Command className="h-3.5 w-3.5" />
@@ -115,29 +124,42 @@ const NavBar: React.FC<NavBarProps> = ({
 
           <Button
             type="button"
-            variant="ghost"
-            size="icon"
-            onClick={onToggleTheme}
-            className="h-8 w-8 text-muted-foreground hover:text-foreground"
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            size="sm"
+            onClick={() => {
+              playGtaSound('click');
+              onOpenResume();
+            }}
+            className="h-8 px-3 rounded-none border border-black bg-vice-pink text-white hover:bg-vice-orange text-xs font-mono font-bold uppercase"
           >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </Button>
-
-          <Button type="button" size="sm" onClick={onOpenResume} className="h-8 px-3 text-xs font-medium">
             <FileText className="h-3.5 w-3.5 mr-1.5" />
             Resume
           </Button>
         </div>
 
-        {/* Mobile Controls */}
-        <div className="flex md:hidden items-center gap-1.5">
+        {/* Tablet / Mobile Controls (visible below lg so 768-1023px tablets keep navigation links) */}
+        <div className="flex lg:hidden items-center gap-1.5">
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            onClick={onOpenCommandPalette}
-            className="h-9 w-9 text-muted-foreground"
+            onClick={() => {
+              playGtaSound('click');
+              onOpenPauseMenu();
+            }}
+            className="h-9 w-9 text-vice-gold"
+            aria-label="Open pause menu"
+          >
+            <Pause className="h-4 w-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              playGtaSound('click');
+              onOpenCommandPalette();
+            }}
+            className="h-9 w-9 text-vice-cyan"
             aria-label="Open quick command menu"
           >
             <Command className="h-4 w-4" />
@@ -146,18 +168,8 @@ const NavBar: React.FC<NavBarProps> = ({
             type="button"
             variant="ghost"
             size="icon"
-            onClick={onToggleTheme}
-            className="h-9 w-9 text-muted-foreground"
-            aria-label="Toggle theme"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="h-9 w-9 text-foreground"
+            className="h-9 w-9 text-white"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
           >
@@ -166,17 +178,9 @@ const NavBar: React.FC<NavBarProps> = ({
         </div>
       </nav>
 
-      {/* Scroll Progress Hairline */}
-      <div className="h-[2px] w-full bg-transparent">
-        <div
-          className="h-full bg-primary transition-[width] duration-75"
-          style={{ width: `${scrollProgress}%` }}
-        />
-      </div>
-
-      {/* Mobile Drawer */}
+      {/* Mobile / Tablet Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-border bg-background/95 backdrop-blur-md px-4 py-4 space-y-1">
+        <div className="lg:hidden border-b-2 border-vice-pink bg-vice-asphalt/98 backdrop-blur-md px-4 py-4 space-y-1.5 max-h-[calc(100dvh-4rem)] overflow-y-auto">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -187,28 +191,28 @@ const NavBar: React.FC<NavBarProps> = ({
                   e.preventDefault();
                   handleLinkClick(item.id);
                 }}
-                className={`block px-3 py-2 rounded-md text-sm font-medium ${
+                className={`block px-3 py-2 font-subtitle text-xl uppercase tracking-wider ${
                   isActive
-                    ? 'bg-secondary text-foreground'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
+                    ? 'bg-vice-gold text-black font-bold'
+                    : 'text-white/85 hover:bg-white/10'
                 }`}
               >
                 {item.label}
               </a>
             );
           })}
-          <div className="pt-2 mt-2 border-t border-border">
+          <div className="pt-2 mt-2 border-t border-white/15">
             <Button
               type="button"
               size="sm"
-              className="w-full"
+              className="w-full rounded-none bg-vice-pink border border-black font-mono uppercase text-xs font-bold"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenResume();
               }}
             >
               <FileText className="h-4 w-4 mr-2" />
-              Preview & Download Resume
+              Preview &amp; Download Resume
             </Button>
           </div>
         </div>
